@@ -1,12 +1,27 @@
 import math
 from collections import Counter
 
+# def extend(v):
+#     """Add thumb-tip distances so fist and thumbs up differ more."""
+#     points = list(zip(v[::2], v[1::2]))
+#     return list(v) + [2 * math.dist(points[4], points[i]) for i in (5, 6, 10, 14)]
 def extend(v):
-    """Add thumb-tip distances so fist and thumbs up differ more."""
+    """Points, plus thumb distances, plus how bent each finger joint is."""
     points = list(zip(v[::2], v[1::2]))
-    return list(v) + [2 * math.dist(points[4], points[i]) for i in (5, 6, 10, 14)]
+    features = list(v) + [2 * math.dist(points[4], points[i])
+                          for i in (5, 6, 10, 14)]
+    for base in (1, 5, 9, 13, 17):
+        chain = [0, base, base + 1, base + 2, base + 3]
+        for a, b, c in zip(chain, chain[1:], chain[2:]):
+            first = math.atan2(points[b][1] - points[a][1],
+                               points[b][0] - points[a][0])
+            second = math.atan2(points[c][1] - points[b][1],
+                                points[c][0] - points[b][0])
+            turn = (second - first + math.pi) % (2 * math.pi) - math.pi
+            features.append(abs(turn) / math.pi)
+    return features
 
-def predict(samples, vector, k=5, threshold=1.5):
+def predict(samples, vector, k=5, threshold=2.5):
     """samples: list of (label, vector). Returns (label, nearest distance).
 
     The threshold is a starting guess: tune it on your own recordings.
