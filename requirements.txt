@@ -2,3 +2,4 @@ mediapipe
 opencv-python
 scikit-learn
 pyautogui
+PySide6
