@@ -10,7 +10,7 @@ from capture.camera import frames, show
 from features.motion import hand_info, to_path
 
 FILE = Path(__file__).resolve().parents[1] / "data" / "swipes.json"
-THRESHOLD = 1.5   # lower = stricter
+THRESHOLD = 0.8   # lower = stricter
 MIN_MOVE = 1.0    # sideways movement, in hand sizes
 OPEN_RATIO = 1.1  # lower = easier to count as an open palm
 OPEN_GRACE = 0.6  # seconds the palm may be lost while moving
@@ -82,13 +82,19 @@ for frame, points in frames():
         if abs(moved) > MIN_MOVE and abs(moved) > 1.2 * abs(drift):
             distance, label = min((dtw(path, s), name) for name, s in swipes)
             message = f"{label} {distance:.2f}"
-            swipe_back = label != last_label and now - last_fire < 1.8
-            if label in KEYS and distance < THRESHOLD and not swipe_back:
-                print("Detected:", message)
-                if enabled:
-                    pyautogui.press(KEYS[label])
-                track.clear()
-                last_fire, last_label = now, label
+            swipe_back = label != last_label and now - last_fire < 1.2
+            if label in KEYS and distance < THRESHOLD:
+                if swipe_back:
+                    print("Ignored swipe back:", message)
+                    track.clear()
+                else:
+                    print("Detected:", message)
+                    if enabled:
+                        pyautogui.press(KEYS[label])
+                    track.clear()
+                    last_fire, last_label = now, label
+            else:
+                print("Rejected:", message)
 
     status = "ON" if enabled else "OFF"
     palm = "open" if is_palm else "closed"
