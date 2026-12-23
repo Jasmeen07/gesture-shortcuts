@@ -1,3 +1,4 @@
+#live.py and swipe_live.py are not needed anymore because their functionality has been merged into app.py. We can delete them to simplify the codebase and avoid redundancy.
 import json
 import math
 import time
