@@ -1,6 +1,6 @@
 import pyautogui
 
-MAPPING = {"open_palm": "space", "thumb_up": "volumeup", "fist": "right"}
+MAPPING = {"open_palm": "space", "thumb_up": "volumeup", "fist": "volumemute"}
 
 
 def run(gesture):

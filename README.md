@@ -1,14 +1,16 @@
 # Gesture Shortcuts
 
-Teach your own hand gestures through a webcam and use them as keyboard shortcuts.
-Built with Python, OpenCV, MediaPipe and a k-nearest neighbours classifier.
+Control your laptop with your own hand gestures through a webcam.
+Built with Python, OpenCV and MediaPipe, using KNN for poses and DTW for swipes.
 
 ## Gestures
 | Gesture | Action |
 |---|---|
-| Open palm | Space (play/pause) |
+| Open palm (held still) | Space (play/pause) |
 | Thumbs up | Volume up |
 | Fist | Right arrow |
+| Swipe right | Right arrow |
+| Swipe left | Left arrow |
 
 ## Setup (Windows)
     python -m venv .venv
@@ -16,29 +18,30 @@ Built with Python, OpenCV, MediaPipe and a k-nearest neighbours classifier.
     pip install -r requirements.txt
 
 ## Usage
-    python -m capture.recorder     # 1 palm, 2 thumb, 3 fist, 0 none, q quit
-    python -m actions.live         # e on/off, q quit
-    python -m models.evaluate      # accuracy across sessions
-    python -m capture.debug        # show the closest saved matches
+    python -m capture.recorder        # 1 palm, 2 thumb, 3 fist, 0 none, q quit
+    python -m capture.swipe_recorder  # r right, l left, n none, q quit
+    python -m actions.app             # e on/off, q quit
+    python -m models.evaluate         # pose accuracy across sessions
+    python -m capture.debug           # closest saved pose matches
 
-Record at least two complete sessions before evaluating.
+Record both poses and swipes before running the app.
 Keyboard actions go to whichever window is selected.
 
 ## How it works
-MediaPipe finds 21 hand points. They are normalised for position and size,
-combined with thumb distances and joint angles, and classified with KNN.
-A gesture must be held for 0.5 s before it fires, once per hold.
+MediaPipe finds 21 hand points. Poses use normalised points, thumb distances
+and joint angles with KNN. Swipes compare the wrist's path with recorded
+examples using Dynamic Time Warping. A still hand is read as a pose, and a
+moving open palm as a swipe.
 
-## Results (single user)
+## Pose results (single user)
 - Across recording sessions (threshold 2.5): 91.0%
 - One newly recorded session: 95.8%
 
 ## Known limitations
 - Fist is sometimes read as none or thumbs up at certain angles.
-- Random or relaxed poses can be read as open palm.
+- Swipes can be missed, and need an open palm.
 - Only tested on one person's hand.
-- Accidental triggers in normal use have not been measured yet.
+- False triggers and swipe accuracy have not been measured yet.
 
 ## Next
-- Swipe gestures
 - Desktop UI
