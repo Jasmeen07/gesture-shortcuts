@@ -1,5 +1,6 @@
 import math
 from collections import Counter
+from functools import lru_cache
 
 # def extend(v):
 #     """Add thumb-tip distances so fist and thumbs up differ more."""
@@ -21,6 +22,10 @@ def extend(v):
             features.append(abs(turn) / math.pi)
     return features
 
+@lru_cache(maxsize=None)
+def cached(v):
+    return extend(v)
+
 def predict(samples, vector, k=5, threshold=2.5):
     """samples: list of (label, vector). Returns (label, nearest distance).
 
@@ -29,8 +34,8 @@ def predict(samples, vector, k=5, threshold=2.5):
     if not samples:
         return "none", math.inf
     vector = extend(vector)
-    nearest = sorted((math.dist(extend(v), vector), label)
-                    for label, v in samples)[:k]
+    nearest = sorted((math.dist(cached(tuple(v)), vector), label)
+              for label, v in samples)[:k]
     if nearest[0][0] > threshold:
         return "none", nearest[0][0]
     label = Counter(label for _, label in nearest).most_common(1)[0][0]

@@ -1,8 +1,9 @@
 import pyautogui
 
-MAPPING = {"open_palm": "space", "thumb_up": "volumeup", "fist": "volumemute"}
+from storage.mapping import load
 
 
 def run(gesture):
-    if gesture in MAPPING:
-        pyautogui.press(MAPPING[gesture])
+    key = load().get(gesture, "nothing")
+    if key != "nothing":
+        pyautogui.press(key)
