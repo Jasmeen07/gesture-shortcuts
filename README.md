@@ -4,8 +4,6 @@
 
 A small desktop app that learns *your* hand gestures through a webcam. No GPU needed.
 
-<!-- Add a short GIF of you swiping through photos here: ![demo](demo.gif) -->
-
 | Gesture | Does this |
 |:---|:---|
 | Open palm, held still | Play / pause |
@@ -15,15 +13,25 @@ A small desktop app that learns *your* hand gestures through a webcam. No GPU ne
 
 You can change pose keys, or teach a new pose, from the app window.
 
-## Try it
+## Try it (Windows)
 
+You need a webcam, Git and Python 3.11 or 3.12.
+
+    git clone https://github.com/YOUR_USERNAME/gesture-shortcuts.git
+    cd gesture-shortcuts
     python -m venv .venv
     .venv\Scripts\activate
     pip install -r requirements.txt
-    python -m capture.swipe_recorder   # first time only: r, l, n
+
+Record swipes once before opening the app. Press r for a right swipe,
+l for left and n for random movement (about 10 of each), then q.
+The first run needs internet to download the hand model.
+
+    python -m capture.swipe_recorder
     python main.py
 
-Teach your poses, turn actions on, then click into your video or slides.
+In the app, record each pose (and "none") with the Teach row, turn
+actions on, then click into your video or slides.
 
 ## Under the hood
 
