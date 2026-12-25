@@ -1,47 +1,52 @@
 # Gesture Shortcuts
 
-Control your laptop with your own hand gestures through a webcam.
-Built with Python, OpenCV and MediaPipe, using KNN for poses and DTW for swipes.
+**Pause a video, turn up the volume or flip through photos without touching the keyboard.**
 
-## Gestures
-| Gesture | Action |
-|---|---|
-| Open palm (held still) | Space (play/pause) |
+A small desktop app that learns *your* hand gestures through a webcam. No GPU needed.
+
+<!-- Add a short GIF of you swiping through photos here: ![demo](demo.gif) -->
+
+| Gesture | Does this |
+|:---|:---|
+| Open palm, held still | Play / pause |
 | Thumbs up | Volume up |
 | Fist | Right arrow |
-| Swipe right | Right arrow |
-| Swipe left | Left arrow |
+| Swipe right / left | Next / previous |
 
-## Setup (Windows)
+You can change pose keys, or teach a new pose, from the app window.
+
+## Try it
+
     python -m venv .venv
     .venv\Scripts\activate
     pip install -r requirements.txt
+    python -m capture.swipe_recorder   # first time only: r, l, n
+    python main.py
 
-## Usage
-    python -m capture.recorder        # 1 palm, 2 thumb, 3 fist, 0 none, q quit
-    python -m capture.swipe_recorder  # r right, l left, n none, q quit
-    python -m actions.app             # e on/off, q quit
-    python -m models.evaluate         # pose accuracy across sessions
-    python -m capture.debug           # closest saved pose matches
+Teach your poses, turn actions on, then click into your video or slides.
 
-Record both poses and swipes before running the app.
-Keyboard actions go to whichever window is selected.
+## Under the hood
 
-## How it works
-MediaPipe finds 21 hand points. Poses use normalised points, thumb distances
-and joint angles with KNN. Swipes compare the wrist's path with recorded
-examples using Dynamic Time Warping. A still hand is read as a pose, and a
-moving open palm as a swipe.
+    webcam → 21 hand points → still hand?   → KNN            → key press
+                              moving palm?  → path matching  → key press
 
-## Pose results (single user)
-- Across recording sessions (threshold 2.5): 91.0%
-- One newly recorded session: 95.8%
+Swipes are matched with Dynamic Time Warping, so a lazy swipe and a quick one both count.
 
-## Known limitations
-- Fist is sometimes read as none or thumbs up at certain angles.
-- Swipes can be missed, and need an open palm.
-- Only tested on one person's hand.
-- False triggers and swipe accuracy have not been measured yet.
+## The fist problem
 
-## Next
-- Desktop UI
+My first pose tests sat around 70%, mostly because a fist looked like
+"nothing" or a thumbs up. More varied recordings helped the most, and adding
+finger joint angles cut fist mistakes further. Accuracy across recording
+sessions is now 91% (I tuned on those sessions, so it's a bit generous).
+
+Fist is still the troublemaker.
+
+## Test results
+
+| | |
+|:---|:---|
+| Guided test | 25 / 25 gestures correct |
+| Accidental triggers | 7 in 2 minutes (5 were fist) |
+| Tested by | just me, so far |
+
+Run it yourself with `python -m tests.live_test`.
